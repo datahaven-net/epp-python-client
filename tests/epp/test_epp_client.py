@@ -97,7 +97,7 @@ class TestEPPConnection(object):
             conn().open()
 
     @mock.patch('socket.socket.connect')
-    @mock.patch('ssl.wrap_socket')
+    @mock.patch('ssl.SSLContext.wrap_socket')
     def test_wrap_socket_failed(self, mock_wrap_socket, mock_socket_connect):
         mock_socket_connect.return_value = True
         mock_wrap_socket.side_effect = socket.error('failed')
@@ -105,7 +105,7 @@ class TestEPPConnection(object):
             conn().open()
 
     @mock.patch('socket.socket.connect')
-    @mock.patch('ssl.wrap_socket')
+    @mock.patch('ssl.SSLContext.wrap_socket')
     def test_greeting_failed(self, mock_wrap_socket, mock_socket_connect):
         mock_socket_connect.return_value = True
         mock_wrap_socket.return_value = io.BytesIO(epp_client.int_to_net(12, epp_client.get_format_32()) + b'bad greeting')
@@ -113,37 +113,37 @@ class TestEPPConnection(object):
             conn().open()
 
     @mock.patch('socket.socket.connect')
-    @mock.patch('ssl.wrap_socket')
+    @mock.patch('ssl.SSLContext.wrap_socket')
     def test_login_failed(self, mock_wrap_socket, mock_socket_connect):
         mock_socket_connect.return_value = True
         fake_stream = io.BytesIO(
             fake_response(sample_greeting) +
             fake_response(b'bad login response'))
-        setattr(fake_stream, 'send', lambda _: True)
+        setattr(fake_stream, 'sendall', lambda _: None)
         mock_wrap_socket.return_value = fake_stream
         with pytest.raises(AttributeError):
             conn().open()
 
     @mock.patch('socket.socket.connect')
-    @mock.patch('ssl.wrap_socket')
+    @mock.patch('ssl.SSLContext.wrap_socket')
     def test_open_success(self, mock_wrap_socket, mock_socket_connect):
         mock_socket_connect.return_value = True
         fake_stream = io.BytesIO(
             fake_response(sample_greeting) +
             fake_response(sample_login_response))
-        setattr(fake_stream, 'send', lambda _: True)
+        setattr(fake_stream, 'sendall', lambda _: None)
         mock_wrap_socket.return_value = fake_stream
         assert conn().open() is True
 
     @mock.patch('socket.socket.connect')
-    @mock.patch('ssl.wrap_socket')
+    @mock.patch('ssl.SSLContext.wrap_socket')
     def test_close_failed(self, mock_wrap_socket, mock_socket_connect):
         mock_socket_connect.return_value = True
         fake_stream = io.BytesIO(
             fake_response(sample_greeting) +
             fake_response(sample_login_response) +
             fake_response(b'bad logout response'))
-        setattr(fake_stream, 'send', lambda _: True)
+        setattr(fake_stream, 'sendall', lambda _: None)
         mock_wrap_socket.return_value = fake_stream
         c = conn()
         assert c.open() is True
@@ -151,21 +151,21 @@ class TestEPPConnection(object):
             c.close()
 
     @mock.patch('socket.socket.connect')
-    @mock.patch('ssl.wrap_socket')
+    @mock.patch('ssl.SSLContext.wrap_socket')
     def test_close_success(self, mock_wrap_socket, mock_socket_connect):
         mock_socket_connect.return_value = True
         fake_stream = io.BytesIO(
             fake_response(sample_greeting) +
             fake_response(sample_login_response) +
             fake_response(sample_logout_response))
-        setattr(fake_stream, 'send', lambda _: True)
+        setattr(fake_stream, 'sendall', lambda _: None)
         mock_wrap_socket.return_value = fake_stream
         c = conn()
         assert c.open() is True
         assert c.close() is True
 
     @mock.patch('socket.socket.connect')
-    @mock.patch('ssl.wrap_socket')
+    @mock.patch('ssl.SSLContext.wrap_socket')
     def test_call(self, mock_wrap_socket, mock_socket_connect):
         mock_socket_connect.return_value = True
         fake_stream = io.BytesIO(
@@ -173,7 +173,7 @@ class TestEPPConnection(object):
             fake_response(sample_login_response) +
             fake_response(sample_unknown_command_response) +
             fake_response(sample_logout_response))
-        setattr(fake_stream, 'send', lambda _: True)
+        setattr(fake_stream, 'sendall', lambda _: None)
         mock_wrap_socket.return_value = fake_stream
         c = conn()
         assert c.open() is True
@@ -181,7 +181,7 @@ class TestEPPConnection(object):
         assert c.close() is True
 
     @mock.patch('socket.socket.connect')
-    @mock.patch('ssl.wrap_socket')
+    @mock.patch('ssl.SSLContext.wrap_socket')
     def test_call_with_soup(self, mock_wrap_socket, mock_socket_connect):
         mock_socket_connect.return_value = True
         fake_stream = io.BytesIO(
@@ -189,7 +189,7 @@ class TestEPPConnection(object):
             fake_response(sample_login_response) +
             fake_response(sample_unknown_command_response) +
             fake_response(sample_logout_response))
-        setattr(fake_stream, 'send', lambda _: True)
+        setattr(fake_stream, 'sendall', lambda _: None)
         mock_wrap_socket.return_value = fake_stream
         c = conn()
         assert c.open() is True
@@ -202,7 +202,7 @@ class TestEPPConnection(object):
         assert c.close() is True
 
     @mock.patch('socket.socket.connect')
-    @mock.patch('ssl.wrap_socket')
+    @mock.patch('ssl.SSLContext.wrap_socket')
     def test_call_cltrid_is_matching(self, mock_wrap_socket, mock_socket_connect):
         mock_socket_connect.return_value = True
         fake_stream = io.BytesIO(
@@ -210,7 +210,7 @@ class TestEPPConnection(object):
             fake_response(sample_login_response) +
             fake_response(sample_domain_check_command_response) +
             fake_response(sample_logout_response))
-        setattr(fake_stream, 'send', lambda _: True)
+        setattr(fake_stream, 'sendall', lambda _: None)
         mock_wrap_socket.return_value = fake_stream
         c = conn()
         assert c.open() is True
@@ -228,7 +228,7 @@ class TestEPPConnection(object):
         assert c.close() is True
 
     @mock.patch('socket.socket.connect')
-    @mock.patch('ssl.wrap_socket')
+    @mock.patch('ssl.SSLContext.wrap_socket')
     def test_call_cltrid_missmatch(self, mock_wrap_socket, mock_socket_connect):
         mock_socket_connect.return_value = True
         fake_stream = io.BytesIO(
@@ -236,7 +236,7 @@ class TestEPPConnection(object):
             fake_response(sample_login_response) +
             fake_response(sample_domain_check_command_response) +
             fake_response(sample_logout_response))
-        setattr(fake_stream, 'send', lambda _: True)
+        setattr(fake_stream, 'sendall', lambda _: None)
         mock_wrap_socket.return_value = fake_stream
         c = conn()
         assert c.open() is True

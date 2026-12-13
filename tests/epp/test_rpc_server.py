@@ -50,13 +50,13 @@ def verify_cmd(json_request, xml_request, xml_response, json_response):
 
 def srv(xml_response=None):
     with mock.patch('epp.epp_client.socket.socket.connect') as mock_socket_connect:
-        with mock.patch('epp.epp_client.ssl.wrap_socket') as mock_wrap_socket:
+        with mock.patch('epp.epp_client.ssl.SSLContext.wrap_socket') as mock_wrap_socket:
             mock_socket_connect.return_value = True
             fake_responses = fake_response(sample_greeting) + fake_response(sample_login_response)
             if xml_response is not None:
                 fake_responses += fake_response(xml_response)
             fake_stream = io.BytesIO(fake_responses)
-            setattr(fake_stream, 'send', lambda _: True)
+            setattr(fake_stream, 'sendall', lambda _: None)
             mock_wrap_socket.return_value = fake_stream
             srv = rpc_server.EPP_RPC_Server(
                 epp_params=['localhost', '800', 'epp_login', 'epp_password', ],

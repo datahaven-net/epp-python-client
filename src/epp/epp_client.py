@@ -125,19 +125,14 @@ class EPPConnection:
                 logger.exception('connection error')
             return False
         try:
+            context = ssl.create_default_context()
             if self.cert_path and self.key_path:
-                # Create an SSL context
-                ssl_context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-                # Load the client certificate and the key
-                ssl_context.load_cert_chain(certfile=self.cert_path, keyfile=self.key_path, password=self.cert_password)
-                # Remove warnings (Be careful)
-                #ssl_context.check_hostname = False #optional - ***insecure***
-                #ssl_context.verify_mode = ssl.CERT_NONE #optional - ***insecure***
-                # Wrap the socket with SSL
-                self.ssl = ssl_context.wrap_socket(self.socket, server_hostname=self.host)
-            else:
-                # If no cert_path and key_path provided, use default SSL wrapping
-                self.ssl = ssl.wrap_socket(self.socket)
+                context.load_cert_chain(
+                    certfile=self.cert_path,
+                    keyfile=self.key_path,
+                    password=self.cert_password,
+                )
+            self.ssl = context.wrap_socket(self.socket, server_hostname=self.host)
         except socket.error as exc:
             if self.raise_errors:
                 raise exc
@@ -217,8 +212,10 @@ class EPPConnection:
         # +2 for the CRLF at the end
         length = int_to_net(len(epp_as_string) + 4 + 2, self.format_32)
         try:
-            self.ssl.send(length)
-            ret = self.ssl.send((epp_as_string + "\r\n").encode())
+            self.ssl.sendall(length)
+            payload = (epp_as_string + "\r\n").encode()
+            self.ssl.sendall(payload)
+            ret = len(payload)
         except (ssl.SSLEOFError, ssl.SSLZeroReturnError, BrokenPipeError, socket.timeout, ) as exc:
             if self.verbose:
                 logger.exception('EPP connection already closed')

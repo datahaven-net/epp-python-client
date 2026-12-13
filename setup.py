@@ -2,7 +2,8 @@ from setuptools import setup, find_packages
 
 setup_params = dict(
     name='epp-python-client',
-    version='1.0.9',
+    version='1.0.10',
+    python_requires='>=3.14',
     author='Veselin Penev',
     author_email='penev.veselin@gmail.com',
     packages=find_packages(where='src'),
@@ -15,6 +16,11 @@ setup_params = dict(
         "name registries and domain name registrars."
     ),
     url='https://github.com/datahaven-net/epp-python-client',
+    classifiers=[
+        'Programming Language :: Python :: 3',
+        'Programming Language :: Python :: 3.14',
+        'Operating System :: OS Independent',
+    ],
     install_requires=[
         "beautifulsoup4",
         "lxml",
