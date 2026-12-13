@@ -1,5 +1,7 @@
 # epp-python-client
 
+This release targets Python 3.14 or newer.
+
 [EPP](https://en.wikipedia.org/wiki/Extensible_Provisioning_Protocol) is Extensible Provisioning Protocol used for registrar-registry communication to register and manage domains.
 
 The library provides an interface to the Extensible Provisioning Protocol:

@@ -1,4 +1,4 @@
-PYTHON_VERSION=python3.8
+PYTHON_VERSION=python3.14
 PIP:="venv/bin/pip3"
 REQUIREMENTS_TXT:=requirements.txt
 
