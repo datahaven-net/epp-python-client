@@ -139,7 +139,7 @@ class EPP_RPC_Server(object):
             ))
         self.channel = self.connection.channel()
         logger.info('queue name is: %r', self.queue_name)
-        result = self.channel.queue_declare(queue=self.queue_name)
+        result = self.channel.queue_declare(queue=self.queue_name, durable=True)
         self.channel.basic_qos(prefetch_count=1)
         self.callback_queue = result.method.queue
         self.channel.basic_consume(
